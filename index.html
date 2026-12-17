@@ -306,7 +306,8 @@ main{flex:0 1 860px;min-width:0;padding:4px 0 56px}
 .flash:empty{display:none}
 .flash.bad{color:var(--bad)}
 /* Objects: what the proof names (givens, goal, choices, claims, theorems), one colour per role. */
-.r-given{--rc:var(--accent)}.r-goal{--rc:var(--ok)}.r-def{--rc:var(--muted)}.r-choice{--rc:var(--pen)}.r-claim{--rc:var(--ink)}.r-theorem{--rc:var(--warn)}
+.r-given{--rc:var(--accent)}.r-goal{--rc:var(--ok)}.r-def{--rc:var(--muted)}.r-choice{--rc:var(--accent)}.r-claim{--rc:var(--ink)}.r-theorem{--rc:var(--warn)}
+.generated{--rc:var(--pen)}
 .objs{flex:0 0 360px;min-width:0;position:sticky;top:calc(var(--bar) + 12px);max-height:calc(100dvh - var(--bar) - 24px);overflow:auto;margin-top:4px;padding:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;display:grid;gap:10px;align-content:start}
 /* Narrower windows: a thinner column beside the sheet; narrower still, a drawer over the sheet's right side. */
 @media (max-width:1100px){.objs{flex-basis:300px}}
@@ -1777,7 +1778,7 @@ function histNode(v, idx) {
   return box;
 }
 function objRow(v, idx) {
-  const o = v.o, row = el('div', 'orow r-' + o.role); row.dataset.id = o.id;
+  const o = v.o, row = el('div', 'orow r-' + o.role + (o.by === 'claude' ? ' generated' : '')); row.dataset.id = o.id;
   if (objHl === o.id) row.classList.add('hl');
   const head = el('div', 'ohead'), sym = el('span', 'osym'), where = el('span', 'owhere');
   symInto(sym, o, v.cur.def); lineRefs(where, v, idx);
@@ -2801,7 +2802,7 @@ function fillNode(n, v, idx) {
   const key = JSON.stringify([format, o.role, o.sym, o.n, o.by, v.hist.map(h => [h.def, h.why, lineNo(idx, h.line)]), open]);
   if (key === n.key) return;
   n.key = key;
-  n.el.className = 'fnode r-' + o.role + (o.role === 'goal' ? ' goal' : '');
+  n.el.className = 'fnode r-' + o.role + (o.role === 'goal' ? ' goal' : '') + (o.by === 'claude' ? ' generated' : '');
   n.tag.textContent = ROLE_NAME[o.role] + ' · O' + o.n;
   symInto(n.sym, o, v.cur.def);
   renderTex(n.m, v.cur.def, null);
